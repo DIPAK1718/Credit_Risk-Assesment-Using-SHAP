@@ -1,10 +1,8 @@
-# Credit Risk Assessment Using XGBoost & SHAP
+# Credit Risk Assessment Using Calibrated XGBoost & SHAP
 
-An end-to-end Machine Learning project that predicts loan default risk using XGBoost, explains model behavior using SHAP, and serves predictions through a FastAPI web application.
+An end-to-end Machine Learning project that predicts loan default risk using a calibrated XGBoost model, explains model behavior using SHAP, and serves predictions through a FastAPI web application.
 
-<p align="center">
-  <b>Machine Learning | Explainable AI | FastAPI | Credit Risk</b>
-</p>
+\<p align="center">   \<b>Machine Learning | Explainable AI | FastAPI | Credit Risk\</b> \</p>
 
 ## Overview
 
@@ -12,7 +10,7 @@ Credit risk assessment is an important process in financial institutions for est
 
 This project develops a machine learning-based credit risk assessment system that predicts the probability of loan default using borrower information, employment details, loan characteristics, and credit history.
 
-The trained XGBoost model generates a default probability and classifies loan applications into:
+The calibrated XGBoost model generates a default probability and classifies loan applications into:
 
 - **High Risk:** Predicted default probability is greater than or equal to the selected decision threshold.
 - **Low Risk:** Predicted default probability is below the selected decision threshold.
@@ -21,7 +19,7 @@ SHAP is used in the model analysis workflow to understand feature contributions 
 
 ## Key Features
 
-- Credit risk prediction using XGBoost.
+- Credit risk prediction using calibrated XGBoost.
 - Data preprocessing and exploratory data analysis.
 - Classification model evaluation.
 - Probability-based risk classification.
@@ -29,57 +27,62 @@ SHAP is used in the model analysis workflow to understand feature contributions 
 - SHAP-based model explainability.
 - FastAPI REST API integration.
 - Interactive web interface for loan risk assessment.
-- Saved model and threshold using Joblib.
+- Saved model and decision threshold using Joblib.
 
 ## Model Performance
 
-The final XGBoost model was evaluated on a held-out test dataset containing **6,305 observations**.
+The final calibrated XGBoost model was evaluated on a held-out test dataset containing **6,305 observations**.
 
 ### Classification Metrics
 
-| Metric | Score |
-|---|---:|
-| Accuracy | 94% |
-| Precision (Class 1) | 96% |
-| Recall (Class 1) | 73% |
-| F1-score (Class 1) | 83% |
-| Decision Threshold | 0.7055 |
+| Metric                        |  Score |
+| ----------------------------- | -----: |
+| Accuracy                      | 93.88% |
+| Precision (Class 1 – Default) | 97.20% |
+| Recall (Class 1 – Default)    | 73.79% |
+| F1-score (Class 1 – Default)  | 83.89% |
+| ROC-AUC                       | 0.9532 |
+| Decision Threshold            | 0.7055 |
 
 ### Class-wise Performance
 
-| Class | Precision | Recall | F1-score | Support |
-|---|---:|---:|---:|---:|
-| 0 – Non-default | 0.93 | 0.99 | 0.96 | 4,943 |
-| 1 – Default | 0.96 | 0.73 | 0.83 | 1,362 |
+| Class           | Precision | Recall | F1-score | Support |
+| --------------- | --------: | -----: | -------: | ------: |
+| 0 – Non-default |      0.93 |   0.99 |     0.96 |   4,943 |
+| 1 – Default     |      0.97 |   0.74 |     0.84 |   1,362 |
 
 ### Confusion Matrix
 
-| | Predicted Non-default | Predicted Default |
-|---|---:|---:|
-| Actual Non-default | 4,901 | 42 |
-| Actual Default | 368 | 994 |
+|                    | Predicted Non-default | Predicted Default |
+| ------------------ | --------------------: | ----------------: |
+| Actual Non-default |                 4,914 |                29 |
+| Actual Default     |                   357 |             1,005 |
 
 **Interpretation:**
-- The model correctly identified 994 actual defaulters.
-- It missed 368 actual defaulters.
-- It incorrectly classified 42 non-defaulters as defaulters.
+
+- The model correctly identified 4,914 non-default cases.
+- It incorrectly classified 29 non-default cases as defaults.
+- The model correctly identified 1,005 actual defaulters.
+- It missed 357 actual defaulters.
 
 The decision threshold was selected using out-of-fold training predictions, keeping the held-out test set for final evaluation.
 
+The selected threshold of **0.7055** prioritizes precision over recall, resulting in fewer false-positive predictions while missing some actual defaults.
+
 ## Technology Stack
 
-| Category | Technologies |
-|---|---|
-| Programming Language | Python |
-| Data Processing | Pandas, NumPy |
-| Data Visualization | Matplotlib, Seaborn |
-| Machine Learning | Scikit-learn, XGBoost |
-| Model Explainability | SHAP |
-| Model Persistence | Joblib |
-| Backend | FastAPI |
-| Frontend | HTML, CSS, JavaScript |
-| Development | Jupyter Notebook, VS Code |
-| Version Control | Git, GitHub |
+| Category             | Technologies              |
+| -------------------- | ------------------------- |
+| Programming Language | Python                    |
+| Data Processing      | Pandas, NumPy             |
+| Data Visualization   | Matplotlib, Seaborn       |
+| Machine Learning     | Scikit-learn, XGBoost     |
+| Model Explainability | SHAP                      |
+| Model Persistence    | Joblib                    |
+| Backend              | FastAPI                   |
+| Frontend             | HTML, CSS, JavaScript     |
+| Development          | Jupyter Notebook, VS Code |
+| Version Control      | Git, GitHub               |
 
 ## Project Workflow
 
@@ -87,11 +90,12 @@ The decision threshold was selected using out-of-fold training predictions, keep
 2. **Data Preprocessing:** Handle data quality issues and prepare features for model training.
 3. **Exploratory Data Analysis:** Analyze borrower characteristics and loan-related patterns.
 4. **Model Development:** Train and evaluate classification models.
-5. **Threshold Optimization:** Select a decision threshold using out-of-fold training probabilities.
-6. **Model Explainability:** Use SHAP to investigate feature contributions.
-7. **Model Saving:** Save the trained model and selected threshold using Joblib.
-8. **API Development:** Integrate the model with FastAPI.
-9. **Frontend Integration:** Build an interactive interface for submitting loan information and displaying predictions.
+5. **Probability Calibration:** Calibrate model probabilities to improve their reliability.
+6. **Threshold Optimization:** Select a decision threshold using out-of-fold training probabilities.
+7. **Model Explainability:** Use SHAP to investigate feature contributions.
+8. **Model Saving:** Save the calibrated model and selected threshold using Joblib.
+9. **API Development:** Integrate the model with FastAPI.
+10. **Frontend Integration:** Build an interactive interface for submitting loan information and displaying predictions.
 
 ## SHAP Explainability
 
@@ -103,6 +107,17 @@ It helps investigate:
 - Positive and negative feature contributions.
 - The contribution of individual features to a prediction.
 - How borrower and loan characteristics influence model output.
+
+### SHAP Summary Plot
+
+The following SHAP summary plot highlights the most influential features
+used by the calibrated XGBoost model for credit risk prediction.
+
+<p align="center">
+  <img src="shap.png" width="850" alt="SHAP Summary Plot">
+</p>
+
+The SHAP summary plot provides a global view of feature importance and the direction of feature contributions across observations.
 
 SHAP analysis is performed in the model development notebook. The current prediction API returns risk probability and classification, not individual SHAP explanations.
 
@@ -119,13 +134,17 @@ The web application allows users to enter borrower and loan information, includi
 - Previous default history.
 - Credit history length.
 
-The application displays the predicted default probability, selected decision threshold, and final risk classification.
+The application displays:
+
+- Predicted default probability.
+- Selected decision threshold.
+- Final risk classification (High Risk or Low Risk).
 
 ## API Details
 
 **Endpoint:** `POST /predict`
 
-Example request:
+### Example Request
 
 ```json
 {
@@ -143,7 +162,7 @@ Example request:
 }
 ```
 
-Example response structure:
+### Example Response
 
 ```json
 {
@@ -170,6 +189,7 @@ Credit_Risk-Assesment-Using-SHAP/
 ├── credit_risk_dataset.csv
 ├── credit_risk_model.pkl
 ├── best_threshold.pkl
+├── shap.png
 ├── main.py
 ├── requirements.txt
 ├── render.yaml
@@ -234,7 +254,7 @@ http://127.0.0.1:8000/docs
 ## Limitations and Future Improvements
 
 - Improve recall for the default class while controlling false positives.
-- Evaluate probability calibration.
+- Further evaluate probability calibration.
 - Add individual SHAP explanations to the prediction API.
 - Implement stricter input validation.
 - Add automated API and model tests.
@@ -245,11 +265,11 @@ http://127.0.0.1:8000/docs
 
 **Dipak Chaudhari**
 
-B.Tech – Computer Science and Engineering (Data Science)  
+B.Tech – Computer Science and Engineering (Data Science)
 AI/ML Engineer Aspirant
 
-- GitHub: https://github.com/DIPAK1718
-- Project Repository: https://github.com/DIPAK1718/Credit_Risk-Assesment-Using-SHAP
+- GitHub: [https://github.com/DIPAK1718](https://github.com/DIPAK1718)
+- Project Repository: [https://github.com/DIPAK1718/Credit_Risk-Assesment-Using-SHAP](https://github.com/DIPAK1718/Credit_Risk-Assesment-Using-SHAP)
 
 ---
 
